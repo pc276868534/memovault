@@ -1,6 +1,6 @@
 # Android 客户端构建
 
-完整说明见仓库根目录 [`README.md`](../README.md) 的「五、安卓客户端」。
+完整说明见仓库根目录 [`README.md`](../README.md) 的「六、安卓客户端」。
 
 快速上手：
 
