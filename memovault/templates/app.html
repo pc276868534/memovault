@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+<title>MemoVault · 备忘录与密码本</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo"><span class="logo-mark">M</span><span class="logo-text">MemoVault</span></div>
+  <nav class="tabs">
+    <button class="tab-btn" data-tab="memos">备忘录</button>
+    <button class="tab-btn active" data-tab="creds">密码本</button>
+    {% if user.is_admin %}
+    <a class="tab-link" href="/MemoVault/admin">管理后台</a>
+    {% endif %}
+  </nav>
+  <div class="userbox">
+    <span class="uname">{{ user.username }}{% if user.is_admin %}<em class="admin-badge">管理员</em>{% endif %}</span>
+    <button class="btn btn-ghost" onclick="logout()">退出</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ 备忘录 ============ -->
+  <section id="panel-memos" class="panel">
+    <div class="panel-head">
+      <h2>备忘录</h2>
+      <div class="panel-tools">
+        <input id="memoSearch" class="search" placeholder="搜索备忘标题…">
+        <button class="btn btn-primary" onclick="openMemoModal()">＋ 新建备忘</button>
+      </div>
+    </div>
+    <div class="memo-layout">
+      <aside class="folder-side">
+        <div class="folder-title">文件夹分类</div>
+        <ul id="folderList" class="folder-list"></ul>
+        <button class="btn btn-ghost btn-sm btn-block" onclick="addFolder()">＋ 新建分类</button>
+      </aside>
+      <div id="memoGrid" class="card-grid">
+        <div class="empty-hint">加载中…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 密码本 ============ -->
+  <section id="panel-creds" class="panel active">
+    <div class="panel-head">
+      <h2>密码本</h2>
+      <div class="panel-tools">
+        <input id="credSearch" class="search" placeholder="搜索名称 / 网站…">
+        <button class="btn btn-primary" onclick="openCredModal()">＋ 新建记录</button>
+      </div>
+    </div>
+    <div id="credGrid" class="cred-wrap">
+      <div class="empty-hint">加载中…</div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ 备忘编辑弹窗 ============ -->
+<div class="modal" id="modalMemo">
+  <div class="modal-card">
+    <div class="modal-head"><h3 id="memoModalTitle">新建备忘</h3><button class="modal-x" onclick="closeModal('modalMemo')">✕</button></div>
+    <input type="hidden" id="memoId">
+    <label class="field"><span>标题</span><input type="text" id="memoTitle" maxlength="200" placeholder="备忘标题"></label>
+    <label class="field"><span>文件夹分类</span>
+      <select id="memoFolder"><option value="">未分类</option></select>
+    </label>
+    <label class="field"><span>内容</span><textarea id="memoContent" rows="8" placeholder="记录你的想法…"></textarea></label>
+    <div class="field">
+      <span>加密密码 <em id="memoPwdHint" style="font-size:12px;color:#94a3b8;font-style:normal">可选：设置独立密码，查看时需输入</em></span>
+      <input type="password" id="memoPassword" maxlength="128" placeholder="留空表示不设置 / 不修改密码" autocomplete="new-password">
+      <label class="chk"><input type="checkbox" id="memoClearPwd"> 清除此备忘的加密密码</label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="memoDelBtn" style="display:none" onclick="delMemo(document.getElementById('memoId').value)">删除备忘</button>
+      <span style="flex:1"></span>
+      <button class="btn btn-ghost" onclick="closeModal('modalMemo')">取消</button>
+      <button class="btn btn-primary" onclick="saveMemo()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 加密备忘解锁弹窗 ============ -->
+<div class="modal" id="modalUnlock">
+  <div class="modal-card modal-card-sm">
+    <div class="modal-head"><h3>输入备忘密码</h3><button class="modal-x" onclick="closeModal('modalUnlock')">✕</button></div>
+    <label class="field"><span>该备忘已加密</span>
+      <input type="password" id="unlockPw" maxlength="128" placeholder="输入密码查看内容" autocomplete="current-password">
+    </label>
+    <div class="login-err" id="unlockErr" hidden></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalUnlock')">取消</button>
+      <button class="btn btn-primary" onclick="doUnlock()">查看</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 密码本编辑弹窗 ============ -->
+<div class="modal" id="modalCred">
+  <div class="modal-card">
+    <div class="modal-head"><h3 id="credModalTitle">新建记录</h3><button class="modal-x" onclick="closeModal('modalCred')">✕</button></div>
+    <input type="hidden" id="credId">
+    <label class="field"><span>名称 <b class="req">*</b></span><input type="text" id="credName" maxlength="200" placeholder="如：公司邮箱"></label>
+    <label class="field"><span>分类</span>
+      <input type="text" id="credCategory" list="categoryList" maxlength="64" placeholder="如：工作 / 设备服务 / 个人（可新建）">
+      <datalist id="categoryList"></datalist>
+    </label>
+    <label class="field"><span>网站</span><input type="text" id="credWebsite" maxlength="500" placeholder="如：https://mail.example.com"></label>
+    <div class="field"><span>账号密码（可多组，同一网站多个账号）</span>
+      <div id="accRows"></div>
+      <button class="btn btn-ghost btn-sm" onclick="addAccRow()">＋ 添加一组账号</button>
+      <p class="field-hint">每个账号组可勾选「公共」：公共账号所有登录用户可见可编辑；不勾选为个人账号，仅你自己可见。</p>
+    </div>
+    <label class="field"><span>备注</span><textarea id="credNote" rows="3" placeholder="备注信息…"></textarea></label>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="credDelBtn" style="display:none" onclick="delCred(document.getElementById('credId').value)">删除记录</button>
+      <span style="flex:1"></span>
+      <button class="btn btn-ghost" onclick="closeModal('modalCred')">取消</button>
+      <button class="btn btn-primary" onclick="saveCred()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

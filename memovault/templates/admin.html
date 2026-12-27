@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+<title>MemoVault · 管理后台</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo"><span class="logo-mark">M</span><span class="logo-text">MemoVault</span></div>
+  <nav class="tabs">
+    <a class="tab-link" href="/MemoVault/app">返回备忘录</a>
+    <span class="tab-current">管理后台</span>
+  </nav>
+  <div class="userbox">
+    <span class="uname">{{ user.username }}<em class="admin-badge">管理员</em></span>
+    <button class="btn btn-ghost" onclick="logout()">退出</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel active">
+    <div class="panel-head">
+      <h2>数据备份 / 恢复（加密）</h2>
+    </div>
+    <div class="export-box">
+      <p class="export-tip">导出文件使用 <b>AES-256</b> 加密打包（ZIP），导出前会要求你输入导出密码。请妥善保管密码与加密文件，<b>忘记密码将无法解密</b>。可用 7-Zip / WinRAR 或本机脚本解密。导入时选择之前导出的加密 ZIP 并输入当时设置的密码即可恢复。</p>
+      <div class="export-actions">
+        <button class="btn btn-primary" onclick="exportExcel()">导出 Excel 备份（账号密码 + 备忘）</button>
+        <button class="btn btn-primary" onclick="exportDb()">导出数据库（完整 SQL）</button>
+        <button class="btn btn-ghost" onclick="openImport()">导入数据（加密备份）</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel active" style="margin-top:20px;">
+    <div class="panel-head">
+      <h2>用户管理</h2>
+    </div>
+    <div class="user-add">
+      <input type="text" id="newUserName" class="search" placeholder="新用户名（字母/数字/._-@）" style="max-width:220px;">
+      <input type="password" id="newUserPw" class="search" placeholder="初始密码（至少6位）" style="max-width:200px;">
+      <label class="chk"><input type="checkbox" id="newUserAdmin"> 设为管理员</label>
+      <button class="btn btn-primary" onclick="addUser()">创建用户</button>
+    </div>
+    <table class="user-table">
+      <thead><tr><th>ID</th><th>用户名</th><th>角色</th><th>创建时间</th><th>操作</th></tr></thead>
+      <tbody id="userRows"><tr><td colspan="5">加载中…</td></tr></tbody>
+    </table>
+  </section>
+</main>
+
+<!-- 导出密码弹窗 -->
+<div class="modal" id="modalExport">
+  <div class="modal-card">
+    <div class="modal-head"><h3 id="exportModalTitle">输入导出加密密码</h3><button class="modal-x" onclick="closeModal('modalExport')">✕</button></div>
+    <p class="export-tip">该密码用于 AES-256 加密导出文件，请设置至少 4 位，并牢记。</p>
+    <label class="field"><span>导出密码</span><input type="password" id="exportPw" placeholder="至少 4 位"></label>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalExport')">取消</button>
+      <button class="btn btn-primary" id="exportOkBtn" onclick="doExport()">加密并导出</button>
+    </div>
+  </div>
+</div>
+
+<!-- 重置密码弹窗 -->
+<div class="modal" id="modalReset">
+  <div class="modal-card">
+    <div class="modal-head"><h3>重置用户密码</h3><button class="modal-x" onclick="closeModal('modalReset')">✕</button></div>
+    <input type="hidden" id="resetUid">
+    <label class="field"><span>新密码</span><input type="password" id="resetPw" placeholder="至少 6 位"></label>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalReset')">取消</button>
+      <button class="btn btn-primary" onclick="doReset()">确认重置</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入数据弹窗 -->
+<div class="modal" id="modalImport">
+  <div class="modal-card">
+    <div class="modal-head"><h3>导入数据（加密备份）</h3><button class="modal-x" onclick="closeModal('modalImport')">✕</button></div>
+    <p class="export-tip">选择之前导出的加密 ZIP，输入导出时设置的密码解密后导入。Excel 备份导入「账号密码 + 备忘」，SQL 备份直接执行完整数据库脚本（可能覆盖同名表数据）。<b>导入的账号/备忘归当前管理员名下</b>。</p>
+    <label class="field"><span>备份文件</span><input type="file" id="importFile" accept=".zip"></label>
+    <label class="field"><span>解密密码</span><input type="password" id="importPw" placeholder="导出时设置的密码"></label>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalImport')">取消</button>
+      <button class="btn btn-primary" id="importOkBtn" onclick="doImport()">解密并导入</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>

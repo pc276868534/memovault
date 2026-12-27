@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MemoVault · 登录</title>
+<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+  <div class="login-bg"></div>
+  <div class="login-card">
+    <div class="login-logo"><span class="logo-mark">M</span></div>
+    <h1 class="login-title">MemoVault</h1>
+    <p class="login-sub">备忘录 · 密码本 · 安全加密</p>
+    <form id="loginForm" autocomplete="off">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label class="field">
+        <span>用户名</span>
+        <input type="text" name="username" placeholder="请输入用户名" required autofocus>
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input type="password" name="password" placeholder="请输入密码" required>
+      </label>
+      <label class="chk remember-row">
+        <input type="checkbox" id="rememberUser" checked>
+        <span>记住用户名</span>
+      </label>
+      <div id="loginErr" class="login-err" hidden></div>
+      <button type="submit" class="btn btn-primary btn-block" id="loginBtn">登 录</button>
+    </form>
+    <p class="login-foot">数据存储于本机 MySQL，HTTPS 加密传输</p>
+  </div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/static/sw.js').catch(function () { /* 自签证书下失败则忽略 */ });
+  });
+}
+(function () {
+  const form = document.getElementById('loginForm');
+  const err = document.getElementById('loginErr');
+  const btn = document.getElementById('loginBtn');
+  const rememberBox = document.getElementById('rememberUser');
+  const savedUser = localStorage.getItem('mv_user');
+  if (savedUser) { form.username.value = savedUser; rememberBox.checked = true; }
+  form.addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    err.hidden = true;
+    btn.disabled = true;
+    btn.textContent = '登录中…';
+    try {
+      if (rememberBox.checked) localStorage.setItem('mv_user', form.username.value.trim());
+      else localStorage.removeItem('mv_user');
+      const res = await fetch('/MemoVault/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(form))
+      });
+      const data = await res.json();
+      if (data.ok) {
+        window.location.href = '/MemoVault/app';
+        return;
+      }
+      err.textContent = data.msg || '登录失败';
+      err.hidden = false;
+    } catch (e) {
+      err.textContent = '网络错误，请重试';
+      err.hidden = false;
+    }
+    btn.disabled = false;
+    btn.textContent = '登 录';
+  });
+})();
+</script>
+</body>
+</html>
