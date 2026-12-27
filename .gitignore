@@ -1,0 +1,10 @@
+.env
+secret.key
+certs/
+*.pem
+*.key
+*.bak*
+memovault/static/app-release.apk
+mysql-data/
+__pycache__/
+*.pyc

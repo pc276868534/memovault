@@ -1,0 +1,8 @@
+-- MemoVault 数据库初始化（mysql:8.0 首次启动时执行）
+-- 注意：MySQL 初始化脚本无法读取 env，请把下面两处口令改成与 .env 中一致的强口令
+CREATE DATABASE IF NOT EXISTS memovault DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER IF NOT EXISTS 'memovault'@'%' IDENTIFIED BY 'CHANGE_ME_DB_PASSWORD';
+GRANT ALL PRIVILEGES ON memovault.* TO 'memovault'@'%';
+CREATE USER IF NOT EXISTS 'root'@'%' IDENTIFIED BY 'CHANGE_ME_ROOT_PASSWORD';
+GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION;
+FLUSH PRIVILEGES;

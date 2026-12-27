@@ -1,0 +1,6 @@
+{
+  "version_code": 17,
+  "version_name": "1.5.3",
+  "url": "/static/app-release.apk",
+  "msg": "去掉公共/私有 emoji 图标（公共账号恢复[公共]文字标注）；底部导航高度调整彻底解决图标文字重叠"
+}

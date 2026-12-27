@@ -1,0 +1,64 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0.36
+    container_name: memovault-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
+      MYSQL_DATABASE: memovault
+      MYSQL_USER: memovault
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD}"
+    command:
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_0900_ai_ci"
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./mysql/memovault.sql:/docker-entrypoint-initdb.d/02-memovault.sql:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  memovault:
+    build: ./memovault
+    image: memovault-web:latest
+    container_name: memovault-web
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      CERT_CN: "${CERT_CN:-127.0.0.1}"
+      CERT_SANS: "${CERT_SANS:-IP:127.0.0.1,DNS:localhost}"
+    ports:
+      - "8443:8443"
+    volumes:
+      - memovault-certs:/app/certs
+
+  svcmgr:
+    build: ./svcmgr
+    image: memovault-svcmgr:latest
+    container_name: memovault-svcmgr
+    restart: unless-stopped
+    environment:
+      CERT_CN: "${CERT_CN:-127.0.0.1}"
+      CERT_SANS: "${CERT_SANS:-IP:127.0.0.1,DNS:localhost}"
+    ports:
+      - "8090:8090"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - svcmgr-certs:/app/certs
+      - ./svcmgr/data:/app/data
+
+volumes:
+  mysql-data:
+  memovault-certs:
+  svcmgr-certs:

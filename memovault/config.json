@@ -1,0 +1,8 @@
+{
+  "db_user": "memovault",
+  "db_password": "CHANGE_ME_DB_PASSWORD",
+  "db_name": "memovault",
+  "secret_key": "CHANGE_ME_RANDOM_64_HEX",
+  "admin_user": "admin",
+  "admin_password": "CHANGE_ME_ADMIN_PASSWORD"
+}

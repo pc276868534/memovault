@@ -1,0 +1,7 @@
+{
+  "username": "admin",
+  "algo": "pbkdf2",
+  "iterations": 100000,
+  "salt": "CHANGE_ME_32_HEX",
+  "hash": "CHANGE_ME_64_HEX"
+}
