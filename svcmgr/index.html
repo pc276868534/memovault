@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>服务管理 · NAS</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f1f5f9; color: #0f172a; min-height: 100vh;
+  }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ---------- 登录 ---------- */
+  .login-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 55%, #334155 100%);
+  }
+  .login-card {
+    width: 360px; max-width: 92vw; background: #fff; border-radius: 16px;
+    padding: 32px 28px; box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  .login-card h1 { font-size: 22px; font-weight: 700; color: #0f172a; }
+  .login-card .sub { color: #64748b; font-size: 13px; margin-top: 4px; }
+  .login-card label { display: block; font-size: 13px; color: #334155; margin: 16px 0 6px; font-weight: 600; }
+  .login-card input {
+    width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+    font-size: 15px; outline: none; transition: border .15s;
+  }
+  .login-card input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .login-card .btn {
+    width: 100%; margin-top: 22px; padding: 12px; background: #2563eb; color: #fff;
+    border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+  }
+  .login-card .btn:disabled { opacity: .6; cursor: wait; }
+  .login-err {
+    margin-top: 14px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+    border-radius: 8px; padding: 8px 12px; font-size: 13px; display: none;
+  }
+
+  /* ---------- 主界面 ---------- */
+  .topbar {
+    background: #0f172a; color: #fff; padding: 14px 24px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .topbar .brand { font-size: 18px; font-weight: 700; }
+  .topbar .sysinfo { color: #94a3b8; font-size: 13px; flex: 1; min-width: 200px; }
+  .topbar .sysinfo span { margin-right: 14px; }
+  .topbar button {
+    background: rgba(255,255,255,.12); color: #e2e8f0; border: 1px solid rgba(255,255,255,.2);
+    padding: 7px 14px; border-radius: 8px; font-size: 13px;
+  }
+  .topbar button:hover { background: rgba(255,255,255,.2); }
+  .topbar button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .topbar button.primary:hover { background: #1d4ed8; }
+
+  .main { max-width: 1280px; margin: 24px auto; padding: 0 20px; }
+  .stats-row {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .stat {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 12px 18px; flex: 1 1 140px; min-width: 130px;
+  }
+  .stat .k { font-size: 12px; color: #64748b; }
+  .stat .v { font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+
+  .grp-head {
+    display: flex; align-items: center; gap: 8px; margin: 22px 0 10px;
+    padding-bottom: 6px; border-bottom: 1px solid #e2e8f0;
+  }
+  .grp-head .grp-name { font-size: 15px; font-weight: 700; color: #0f172a; }
+  .grp-head .grp-count {
+    font-size: 11px; color: #475569; background: #e2e8f0;
+    padding: 1px 8px; border-radius: 20px;
+  }
+  .cards {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+    padding: 16px 16px 14px; cursor: pointer; transition: box-shadow .15s, transform .1s;
+    position: relative;
+  }
+  .card:hover { box-shadow: 0 8px 24px rgba(15,23,42,.10); transform: translateY(-2px); }
+  .card .row1 { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .dot.run { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.18); }
+  .dot.stop { background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.15); }
+  .dot.unknown { background: #94a3b8; }
+  .card .title { font-size: 16px; font-weight: 700; color: #0f172a; }
+  .card .grp {
+    font-size: 11px; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0;
+    padding: 1px 8px; border-radius: 20px; margin-left: auto;
+  }
+  .card .risk {
+    font-size: 11px; padding: 1px 8px; border-radius: 20px; font-weight: 600;
+  }
+  .risk.danger { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
+  .risk.warn   { color: #b45309; background: #fffbeb; border: 1px solid #fde68a; }
+  .card .desc { color: #64748b; font-size: 13px; margin: 8px 0 10px; min-height: 18px; }
+  .card .ports { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 12px; font-family: "SF Mono", Consolas, monospace;
+    background: #eef2ff; color: #3730a3; border: 1px solid #e0e7ff;
+    padding: 2px 8px; border-radius: 8px;
+  }
+  .card .hint { color: #94a3b8; font-size: 11px; text-align: right; margin-top: 10px; }
+  .empty { color: #64748b; font-size: 14px; padding: 20px 0; }
+
+  /* ---------- 弹窗 ---------- */
+  .mask {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+    padding: 16px;
+  }
+  .mask.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; width: 560px; max-width: 96vw;
+    max-height: 88vh; overflow-y: auto; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,.3);
+  }
+  .modal h2 { font-size: 20px; color: #0f172a; display: flex; align-items: center; gap: 10px; }
+  .modal .m-sub { color: #64748b; font-size: 13px; margin: 6px 0 16px; }
+  .port-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  .port-table th {
+    text-align: left; color: #64748b; font-size: 12px; font-weight: 600;
+    padding: 6px 8px; border-bottom: 1px solid #e2e8f0;
+  }
+  .port-table td { padding: 8px; border-bottom: 1px solid #f1f5f9; }
+  .port-table .p {
+    font-family: "SF Mono", Consolas, monospace; background: #f0fdf4; color: #166534;
+    border: 1px solid #bbf7d0; padding: 1px 8px; border-radius: 6px;
+  }
+  .actions { display: flex; gap: 10px; margin: 8px 0 14px; flex-wrap: wrap; }
+  .actions button {
+    padding: 9px 20px; border-radius: 10px; font-size: 14px; font-weight: 600;
+    border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+  }
+  .actions button:hover { background: #f1f5f9; }
+  .actions .start { background: #16a34a; border-color: #16a34a; color: #fff; }
+  .actions .start:hover { background: #15803d; }
+  .actions .stop { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .actions .stop:hover { background: #b91c1c; }
+  .actions button:disabled { opacity: .55; cursor: wait; }
+  .outbox {
+    background: #0f172a; color: #a5f3fc; border-radius: 10px; padding: 12px 14px;
+    font-family: "SF Mono", Consolas, monospace; font-size: 12px; white-space: pre-wrap;
+    word-break: break-all; max-height: 200px; overflow-y: auto; display: none;
+  }
+  .outbox.show { display: block; }
+  .modal .close {
+    width: 100%; margin-top: 14px; padding: 10px; background: #f1f5f9;
+    border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; color: #334155;
+  }
+  .loading { text-align: center; color: #64748b; padding: 40px 0; font-size: 14px; }
+  .err-banner {
+    background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 10px;
+    padding: 10px 14px; font-size: 13px; margin-bottom: 16px; display: none;
+  }
+  @media (max-width: 640px) {
+    .topbar { padding: 12px 16px; }
+    .main { padding: 0 12px; }
+  }
+
+  /* ---------- 日志弹窗 ---------- */
+  .modal.log-modal { width: 780px; max-width: 96vw; }
+  .logbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0 12px; }
+  .logbar button {
+    padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+  }
+  .logbar button:hover { background: #f1f5f9; }
+  .logbar label { font-size: 13px; color: #475569; display: flex; align-items: center; gap: 6px; }
+  .logbar input[type="number"] {
+    width: 72px; padding: 5px 7px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px;
+  }
+  .logbox {
+    background: #0f172a; color: #a5f3fc; border-radius: 10px; padding: 14px 16px;
+    font-family: "SF Mono", Consolas, monospace; font-size: 12px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-all; max-height: 60vh; overflow-y: auto;
+    margin-top: 4px; min-height: 120px;
+  }
+
+  /* ---------- 服务编辑 ---------- */
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px;
+    font-size: 14px; outline: none; font-family: inherit;
+  }
+  .form-row input:focus, .form-row textarea:focus, .form-row select:focus {
+    border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
+  .form-row textarea { min-height: 72px; resize: vertical; font-family: "SF Mono", Consolas, monospace; font-size: 13px; }
+  .form-2 { display: flex; gap: 12px; }
+  .form-2 > div { flex: 1; }
+  .chk { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: #334155; }
+  .chk label { display: flex; align-items: center; gap: 5px; font-weight: 500; }
+  .form-tip { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+  .form-btns { display: flex; gap: 10px; margin-top: 18px; }
+  .form-btns button {
+    flex: 1; padding: 11px; border-radius: 10px; font-size: 14px; font-weight: 600;
+    border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+  }
+  .form-btns .save { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .form-btns .del { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+</style>
+</head>
+<body>
+
+<!-- 登录 -->
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <h1>服务管理</h1>
+    <div class="sub">NAS 设备服务控制台</div>
+    <form id="loginForm">
+      <label for="user">用户名</label>
+      <input id="user" name="username" autocomplete="username" required>
+      <label for="pass">密码</label>
+      <input id="pass" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn" id="loginBtn" type="submit">登 录</button>
+      <div class="login-err" id="loginErr"></div>
+    </form>
+  </div>
+</div>
+
+<!-- 主界面 -->
+<div id="app" style="display:none;">
+  <div class="topbar">
+    <div class="brand">服务管理 · NAS</div>
+    <div class="sysinfo" id="sysinfo"></div>
+    <button class="primary" onclick="openSvcForm('')">＋ 添加服务</button>
+    <button onclick="refreshAll()">刷新</button>
+    <button onclick="logout()">退出登录</button>
+  </div>
+  <div class="main">
+    <div class="err-banner" id="errBanner"></div>
+    <div class="stats-row" id="statsRow"></div>
+    <div id="cards"></div>
+  </div>
+</div>
+
+<!-- 详情弹窗 -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <h2><span class="dot" id="mDot"></span><span id="mTitle"></span></h2>
+    <div class="m-sub" id="mDesc"></div>
+    <div id="mStatus"></div>
+    <div id="mPorts"></div>
+    <div class="actions" id="mActions"></div>
+    <div id="mAdmin" style="margin:-4px 0 10px;"></div>
+    <div class="outbox" id="mOut"></div>
+    <button class="close" onclick="closeModal()">关 闭</button>
+  </div>
+</div>
+
+<!-- 服务编辑弹窗 -->
+<div class="mask" id="svcMask">
+  <div class="modal">
+    <h2><span id="svcTitle">添加服务</span></h2>
+    <div class="m-sub">填写后立即生效，写入 data/services.json，不需要重启容器</div>
+    <div class="form-2">
+      <div class="form-row">
+        <label>服务名（唯一，小写字母/数字/-_）</label>
+        <input id="fName" placeholder="例如 bugzero">
+      </div>
+      <div class="form-row">
+        <label>标题</label>
+        <input id="fTitle" placeholder="例如 Bugzero 缺陷跟踪">
+      </div>
+    </div>
+    <div class="form-row">
+      <label>说明</label>
+      <input id="fDesc" placeholder="一句话描述">
+    </div>
+    <div class="form-2">
+      <div class="form-row">
+        <label>服务类型</label>
+        <select id="fType" onchange="onTypeChange()">
+          <option value="docker">Docker 容器</option>
+          <option value="host">宿主机系统服务</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>分组</label>
+        <input id="fGroup" list="groupList" placeholder="智能体 / 网络 / 系统 …">
+        <datalist id="groupList"></datalist>
+      </div>
+    </div>
+    <div class="form-row" id="rowContainer">
+      <label>容器名（docker ps 里的 NAMES）</label>
+      <input id="fContainer" placeholder="例如 jtrac-app">
+    </div>
+    <div class="form-2" id="rowHost" style="display:none;">
+      <div class="form-row">
+        <label>托管方式</label>
+        <select id="fHostKind">
+          <option value="synoservice">synoservice（DSM 6.x 套件服务）</option>
+          <option value="synosystemctl">synosystemctl（DSM 7.x）</option>
+          <option value="systemctl">systemctl</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>单元名（如 sshd / pkgctl-Docker / nginx）</label>
+        <input id="fUnit" placeholder="sshd">
+        <div class="form-tip">只按模板拼装 status/start/stop/restart/reload，不接受自定义命令。</div>
+      </div>
+    </div>
+    <div class="form-2">
+      <div class="form-row">
+        <label>风险标记</label>
+        <select id="fRisk">
+          <option value="normal">普通</option>
+          <option value="warn">注意（操作前二次确认）</option>
+          <option value="danger">高危（红色警示）</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>允许的操作</label>
+        <div class="chk" id="fActions">
+          <label><input type="checkbox" value="start" checked> 启动</label>
+          <label><input type="checkbox" value="stop" checked> 停止</label>
+          <label><input type="checkbox" value="restart" checked> 重启</label>
+          <label><input type="checkbox" value="reload"> 重载</label>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>端口（每行一个：端口|说明）</label>
+      <textarea id="fPorts" placeholder="56789|Web UI（token 鉴权）"></textarea>
+      <div class="form-tip">仅用于页面展示，不会改动容器端口映射。</div>
+    </div>
+    <div class="form-btns">
+      <button class="save" onclick="saveSvc()">保 存</button>
+      <button class="del" id="fDelBtn" style="display:none;" onclick="delSvc()">删 除</button>
+    </div>
+    <button class="close" onclick="closeSvcForm()">取 消</button>
+  </div>
+</div>
+
+<!-- 日志弹窗 -->
+<div class="mask" id="logMask">
+  <div class="modal log-modal">
+    <h2><span id="logTitle"></span></h2>
+    <div class="m-sub" id="logSub">实时查看服务运行日志（仅展示尾部）</div>
+    <div class="logbar">
+      <button onclick="fetchLogs(currentLogName)">刷 新</button>
+      <label>行数 <input id="logLines" type="number" min="20" max="2000" value="200"></label>
+      <label><input id="logAuto" type="checkbox" onchange="toggleAuto()"> 自动刷新（5s）</label>
+    </div>
+    <pre class="logbox" id="logBody"></pre>
+    <button class="close" onclick="closeLogs()">关 闭</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var SVC = null;           // 当前服务列表缓存
+  var currentName = null;   // 弹窗中的服务名
+  var editName = null;      // 正在编辑的服务名（空=新增）
+  var timer = null;
+  var currentLogName = null; // 日志弹窗中的服务名
+  var logTimer = null;      // 日志自动刷新计时器
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ---------- 登录 ---------- */
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = $("loginBtn");
+    btn.disabled = true;
+    $("loginErr").style.display = "none";
+    fetch("/service/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: $("user").value.trim(),
+        password: $("pass").value
+      })
+    }).then(function (r) {
+      return r.json().then(function (d) { return { status: r.status, d: d }; });
+    }).then(function (res) {
+      if (res.status === 200 && res.d.ok) {
+        $("loginView").style.display = "none";
+        $("app").style.display = "block";
+        refreshAll();
+        startTimer();
+      } else {
+        showLoginErr(res.d.msg || "登录失败");
+      }
+    }).catch(function () {
+      showLoginErr("网络错误，请重试");
+    }).finally(function () {
+      btn.disabled = false;
+    });
+  });
+
+  function showLoginErr(msg) {
+    var el = $("loginErr");
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+
+  function logout() {
+    stopTimer();
+    fetch("/service/api/logout", { method: "POST" }).catch(function () {});
+    document.cookie = "svcmgr_session=; Path=/; Max-Age=0";
+    $("app").style.display = "none";
+    $("loginView").style.display = "flex";
+    $("pass").value = "";
+  }
+
+  function startTimer() {
+    stopTimer();
+    timer = setInterval(refreshAll, 10000);
+  }
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+
+  /* ---------- 数据 ---------- */
+  function showErr(msg) {
+    var el = $("errBanner");
+    el.textContent = msg;
+    el.style.display = "block";
+    setTimeout(function () { el.style.display = "none"; }, 6000);
+  }
+
+  function refreshAll() {
+    fetch("/service/api/services").then(function (r) {
+      if (r.status === 401) { location.reload(); throw new Error("unauth"); }
+      return r.json();
+    }).then(function (d) {
+      if (!d.ok) throw new Error(d.msg || "加载失败");
+      SVC = d.services;
+      renderSysinfo(d.sysinfo);
+      renderStats(d.services);
+      renderCards(d.services);
+      if (currentName) renderModal(currentName, false);
+    }).catch(function (e) {
+      if (e.message !== "unauth") showErr("刷新失败：" + e.message);
+    });
+  }
+
+  function renderSysinfo(s) {
+    if (!s) return;
+    $("sysinfo").innerHTML =
+      "<span>主机 " + esc(s.hostname || "-") + "</span>" +
+      "<span>内核 " + esc(s.kernel || "-") + "</span>" +
+      "<span>运行 " + esc(s.uptime || "-") + "</span>";
+  }
+
+  function renderStats(list) {
+    var run = 0, stop = 0;
+    list.forEach(function (s) {
+      if (s.running === true) run++;
+      else if (s.running === false) stop++;
+    });
+    $("statsRow").innerHTML =
+      '<div class="stat"><div class="k">服务总数</div><div class="v">' + list.length + '</div></div>' +
+      '<div class="stat"><div class="k" style="color:#16a34a;">运行中</div><div class="v" style="color:#16a34a;">' + run + '</div></div>' +
+      '<div class="stat"><div class="k" style="color:#dc2626;">已停止</div><div class="v" style="color:#dc2626;">' + stop + '</div></div>' +
+      '<div class="stat"><div class="k">状态未知</div><div class="v">' + (list.length - run - stop) + '</div></div>';
+  }
+
+  function cardHtml(s) {
+    var dotCls = s.running === true ? "run" : (s.running === false ? "stop" : "unknown");
+    var riskTag = "";
+    if (s.risk === "danger") riskTag = '<span class="risk danger">高危</span>';
+    else if (s.risk === "warn") riskTag = '<span class="risk warn">注意</span>';
+    var chips = (s.ports || []).filter(function (p) { return p.port; })
+      .slice(0, 3).map(function (p) {
+        return '<span class="chip">' + esc(String(p.port)) + '</span>';
+      }).join("");
+    return '<div class="card" onclick="window.openDetail(\'' + s.name + '\')">' +
+      '<div class="row1"><span class="dot ' + dotCls + '"></span>' +
+      '<span class="title">' + esc(s.title) + '</span>' +
+      '<span class="grp">' + esc(s.group) + '</span>' + riskTag + '</div>' +
+      '<div class="desc">' + esc(s.desc) + '</div>' +
+      '<div class="ports">' + chips + '</div>' +
+      '<div class="hint">点击查看详情</div></div>';
+  }
+
+  /* 按 group 分组渲染：分组顺序 = 注册表里首次出现的顺序 */
+  function renderCards(list) {
+    var order = [], map = {};
+    list.forEach(function (s) {
+      var g = s.group || "其他";
+      if (!map[g]) { map[g] = []; order.push(g); }
+      map[g].push(s);
+    });
+    if (!order.length) { $("cards").innerHTML = '<div class="empty">暂无服务，点右上角「添加服务」</div>'; return; }
+    var html = "";
+    order.forEach(function (g) {
+      html += '<div class="grp-head"><span class="grp-name">' + esc(g) + '</span>' +
+        '<span class="grp-count">' + map[g].length + '</span></div>' +
+        '<div class="cards">' + map[g].map(cardHtml).join("") + '</div>';
+    });
+    $("cards").innerHTML = html;
+  }
+
+  /* ---------- 详情弹窗 ---------- */
+  window.openDetail = function (name) {
+    currentName = name;
+    renderModal(name, true);
+    $("mask").classList.add("show");
+  };
+
+  function renderModal(name, clearOut) {
+    var s = SVC && SVC.find(function (x) { return x.name === name; });
+    if (!s) return;
+    $("mDot").className = "dot " + (s.running === true ? "run" : (s.running === false ? "stop" : "unknown"));
+    $("mTitle").textContent = s.title;
+    $("mDesc").textContent = s.desc + "（服务名 " + s.name + "）";
+    $("mStatus").innerHTML =
+      '<div class="m-sub">当前状态：' +
+      (s.running === true ? '<b style="color:#16a34a;">运行中</b>'
+       : s.running === false ? '<b style="color:#dc2626;">已停止</b>'
+       : '<b style="color:#64748b;">未知</b>') + '</div>';
+
+    if (s.ports && s.ports.length) {
+      var rows = s.ports.map(function (p) {
+        var portCell = p.port
+          ? '<span class="p">' + esc(String(p.port)) + '</span>'
+          : '<span style="color:#94a3b8;">—</span>';
+        return '<tr><td>' + portCell + '</td><td>' + esc(p.note || "") + '</td></tr>';
+      }).join("");
+      $("mPorts").innerHTML =
+        '<table class="port-table"><tr><th>端口</th><th>说明</th></tr>' + rows + '</table>';
+    } else {
+      $("mPorts").innerHTML = '<div class="m-sub">无固定监听端口</div>';
+    }
+
+    var ACTION_MAP = {
+      start:   { label: "启 动", cls: "start" },
+      stop:    { label: "停 止", cls: "stop" },
+      restart: { label: "重 启", cls: "" },
+      reload:  { label: "重载配置", cls: "" }
+    };
+    var riskNote = "";
+    if (s.risk === "danger") riskNote = '（高危：停止/重启会停止 Docker 引擎与所有容器，本页面会断开，需从 DSM 手动启动 Docker 包才能恢复）';
+    else if (s.risk === "warn") riskNote = '（注意：停止/重启可能影响线上服务）';
+    var actBtns = (s.actions || ["start", "stop", "restart"]).map(function (a) {
+      var m = ACTION_MAP[a] || { label: a, cls: "" };
+      return '<button class="' + m.cls + '" onclick="window.doAction(\'' + s.name + '\',\'' + a + '\')">' + m.label + '</button>';
+    }).join("");
+    var logBtn = '<button onclick="window.openLogs(\'' + s.name + '\')">查看运行日志</button>';
+    $("mActions").innerHTML = actBtns + logBtn +
+      '<span style="font-size:12px;color:#b45309;align-self:center;">' + riskNote + '</span>';
+
+    var kindTag = s.type === "host"
+      ? '<span style="font-size:12px;color:#64748b;align-self:center;">宿主机 · ' + esc(s.host_kind || "synoservice") + " " + esc(s.unit || "") + '</span>'
+      : '<span style="font-size:12px;color:#64748b;align-self:center;">容器 · ' + esc(s.container || "") + '</span>';
+    $("mAdmin").innerHTML = '<button style="padding:8px 16px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;font-size:13px;" ' +
+      'onclick="closeModal();openSvcForm(\'' + s.name + '\')">编辑此服务</button>' + kindTag;
+
+    if (clearOut) {
+      $("mOut").classList.remove("show");
+      $("mOut").textContent = "";
+    }
+  }
+
+  window.doAction = function (name, action) {
+    var s = SVC && SVC.find(function (x) { return x.name === name; });
+    if (s) {
+      if (s.risk === "danger" && (action === "stop" || action === "start" || action === "restart")) {
+        var dangerMsg = action === "stop"
+          ? "确认停止 " + s.title + "？\n停止 Docker 引擎将停止 NAS 上所有容器（含本服务页自身），页面将断开，需从 DSM 手动启动 Docker 包才能恢复！"
+          : (action === "start"
+              ? "确认启动 " + s.title + "？"
+              : "确认重启 " + s.title + "？\n将重启所有容器（含本服务自身），过程数十秒，页面会断开后自动恢复！");
+        if (!window.confirm(dangerMsg)) return;
+      } else if (s.risk === "warn" && (action === "stop" || action === "restart")) {
+        var wverb = action === "stop" ? "停止" : "重启";
+        if (!window.confirm("确认" + wverb + " " + s.title + "？可能影响线上服务。")) return;
+      }
+    }
+    var btns = $("mActions").querySelectorAll("button");
+    btns.forEach(function (b) { b.disabled = true; });
+    $("mOut").classList.add("show");
+    $("mOut").textContent = "执行中：" + action + " ...";
+    fetch("/service/api/services/" + encodeURIComponent(name) + "/action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: action })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      var out = (d.stdout || "") + (d.stderr ? "\n[stderr]\n" + d.stderr : "");
+      $("mOut").textContent = out || (d.msg || "完成");
+      refreshAll();
+    }).catch(function (e) {
+      $("mOut").textContent = "请求失败：" + e.message;
+    }).finally(function () {
+      btns.forEach(function (b) { b.disabled = false; });
+    });
+  };
+
+  window.closeModal = function () {
+    currentName = null;
+    $("mask").classList.remove("show");
+  };
+  $("mask").addEventListener("click", function (e) {
+    if (e.target === $("mask")) closeModal();
+  });
+
+  /* ---------- 服务编辑 ---------- */
+  window.openSvcForm = function (name) {
+    editName = name || null;
+    $("svcTitle").textContent = editName ? "编辑服务" : "添加服务";
+    $("fDelBtn").style.display = editName ? "block" : "none";
+    $("fName").disabled = !!editName;
+    var s = editName && SVC ? SVC.find(function (x) { return x.name === editName; }) : null;
+    $("fName").value = s ? s.name : "";
+    $("fTitle").value = s ? s.title : "";
+    $("fDesc").value = s ? s.desc : "";
+    $("fGroup").value = s ? s.group : "";
+    $("fContainer").value = s ? (s.container || "") : "";
+    $("fType").value = s && s.type === "host" ? "host" : "docker";
+    $("fHostKind").value = (s && s.host_kind) || "synoservice";
+    $("fUnit").value = s ? (s.unit || "") : "";
+    $("fRisk").value = s ? (s.risk || "normal") : "normal";
+    var acts = (s && s.actions) || ["start", "stop", "restart"];
+    Array.prototype.forEach.call($("fActions").querySelectorAll("input"), function (c) {
+      c.checked = acts.indexOf(c.value) >= 0;
+    });
+    $("fPorts").value = ((s && s.ports) || []).map(function (p) {
+      return p.port + "|" + (p.note || "");
+    }).join("\n");
+    loadGroups();
+    window.onTypeChange();
+    $("svcMask").classList.add("show");
+  };
+
+  window.onTypeChange = function () {
+    var isHost = $("fType").value === "host";
+    $("rowHost").style.display = isHost ? "" : "none";
+    $("rowContainer").style.display = isHost ? "none" : "";
+  };
+
+  window.closeSvcForm = function () {
+    editName = null;
+    $("svcMask").classList.remove("show");
+  };
+  $("svcMask").addEventListener("click", function (e) {
+    if (e.target === $("svcMask")) closeSvcForm();
+  });
+
+  function loadGroups() {
+    fetch("/service/api/admin/services").then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) return;
+      $("groupList").innerHTML = (d.groups || []).map(function (g) {
+        return '<option value="' + esc(g) + '"></option>';
+      }).join("");
+    }).catch(function () {});
+  }
+
+  function parsePorts() {
+    var out = [];
+    ($("fPorts").value || "").split("\n").forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var parts = line.split("|");
+      var pn = parseInt(parts[0], 10);
+      if (!pn || pn <= 0 || pn > 65535) return;
+      out.push({ port: pn, note: (parts[1] || "").trim() });
+    });
+    return out;
+  }
+
+  window.saveSvc = function () {
+    var actions = [];
+    Array.prototype.forEach.call($("fActions").querySelectorAll("input"), function (c) {
+      if (c.checked) actions.push(c.value);
+    });
+    var isHost = $("fType").value === "host";
+    var body = {
+      action: "save",
+      service: {
+        name: $("fName").value.trim(),
+        title: $("fTitle").value.trim(),
+        desc: $("fDesc").value.trim(),
+        group: $("fGroup").value.trim(),
+        type: isHost ? "host" : "docker",
+        container: isHost ? "" : $("fContainer").value.trim(),
+        host_kind: $("fHostKind").value,
+        unit: $("fUnit").value.trim(),
+        risk: $("fRisk").value,
+        actions: actions,
+        ports: parsePorts()
+      }
+    };
+    if (!body.service.name) { alert("服务名必填"); return; }
+    if (isHost && !body.service.unit) { alert("宿主机服务必须填单元名（如 sshd、pkgctl-Docker）"); return; }
+    if (!isHost && !body.service.container) { alert("容器名必填"); return; }
+    fetch("/service/api/admin/services", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { alert("保存失败：" + (d.msg || "未知错误")); return; }
+      closeSvcForm();
+      refreshAll();
+    }).catch(function (e) { alert("请求失败：" + e.message); });
+  };
+
+  window.delSvc = function () {
+    if (!editName) return;
+    if (!window.confirm("确认从服务列表删除 " + editName + "？（不会删除容器本身）")) return;
+    fetch("/service/api/admin/services", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "delete", name: editName })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { alert("删除失败：" + (d.msg || "未知错误")); return; }
+      closeSvcForm();
+      refreshAll();
+    }).catch(function (e) { alert("请求失败：" + e.message); });
+  };
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeModal(); closeSvcForm(); closeLogs(); }
+  });
+
+  /* ---------- 日志弹窗 ---------- */
+  window.openLogs = function (name) {
+    currentLogName = name;
+    var s = SVC && SVC.find(function (x) { return x.name === name; });
+    $("logTitle").textContent = (s ? s.title : name) + " · 运行日志";
+    $("logBody").textContent = "加载中...";
+    $("logMask").classList.add("show");
+    fetchLogs(name);
+    toggleAuto();
+  };
+
+  function fetchLogs(name) {
+    var lines = parseInt($("logLines").value, 10) || 200;
+    if (lines < 20) lines = 20;
+    if (lines > 2000) lines = 2000;
+    $("logBody").textContent = "加载中...";
+    fetch("/service/api/services/" + encodeURIComponent(name) + "/logs?lines=" + lines)
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.ok) $("logBody").textContent = d.logs || "(无日志输出)";
+        else $("logBody").textContent = "错误：" + (d.msg || "未知");
+      })
+      .catch(function (e) { $("logBody").textContent = "请求失败：" + e.message; });
+  }
+
+  function toggleAuto() {
+    if (logTimer) { clearInterval(logTimer); logTimer = null; }
+    if ($("logAuto").checked && currentLogName) {
+      logTimer = setInterval(function () {
+        if (currentLogName) fetchLogs(currentLogName);
+      }, 5000);
+    }
+  }
+
+  window.closeLogs = function () {
+    currentLogName = null;
+    if (logTimer) { clearInterval(logTimer); logTimer = null; }
+    $("logMask").classList.remove("show");
+  };
+  $("logMask").addEventListener("click", function (e) {
+    if (e.target === $("logMask")) closeLogs();
+  });
+})();
+</script>
+</body>
+</html>
