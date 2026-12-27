@@ -45,24 +45,22 @@
 
   <rect x="490" y="204" width="220" height="72" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
   <text x="504" y="228" font-size="12.5" font-weight="700" fill="#0F172A">示例：NAS 管理页</text>
-  <rect x="540" y="246" width="40" height="17" rx="8.5" fill="#CCFBF1"/>
-  <text x="560" y="258" font-size="9" fill="#0F766E" text-anchor="middle">公共</text>
   <text x="504" y="248" font-size="10.5" fill="#475569">user01</text>
-  <text x="552" y="248" font-size="10.5" fill="#94A3B8">••••••</text>
+  <text x="556" y="248" font-size="10.5" fill="#94A3B8">••••••</text>
   <text x="700" y="248" font-size="9.5" fill="#0F766E" text-anchor="end">显示</text>
-  <text x="504" y="266" font-size="9" fill="#94A3B8">运维</text>
+  <text x="504" y="266" font-size="9" fill="#94A3B8">运维 · 公共</text>
 
   <rect x="490" y="284" width="220" height="72" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
   <text x="504" y="308" font-size="12.5" font-weight="700" fill="#0F172A">示例：业务后台</text>
   <text x="504" y="328" font-size="10.5" fill="#475569">user01</text>
-  <text x="548" y="328" font-size="10.5" fill="#94A3B8">••••••</text>
+  <text x="556" y="328" font-size="10.5" fill="#94A3B8">••••••</text>
   <text x="700" y="328" font-size="9.5" fill="#0F766E" text-anchor="end">显示</text>
   <text x="504" y="346" font-size="9" fill="#94A3B8">运维</text>
 
   <rect x="490" y="364" width="220" height="72" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
   <text x="504" y="388" font-size="12.5" font-weight="700" fill="#0F172A">示例：数据库</text>
   <text x="504" y="408" font-size="10.5" fill="#475569">dbadmin</text>
-  <text x="544" y="408" font-size="10.5" fill="#94A3B8">••••••</text>
+  <text x="562" y="408" font-size="10.5" fill="#94A3B8">••••••</text>
   <text x="700" y="408" font-size="9.5" fill="#0F766E" text-anchor="end">显示</text>
   <text x="504" y="426" font-size="9" fill="#94A3B8">数据库</text>
 
