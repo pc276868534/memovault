@@ -23,7 +23,7 @@
   <rect x="101" y="292" width="208" height="38" rx="9" fill="#F1F5F9"/>
   <text x="113" y="316" font-size="9.5" fill="#64748B">https://192.168.0.10:8443</text>
   <rect x="101" y="338" width="208" height="38" rx="9" fill="#F1F5F9"/>
-  <text x="113" y="362" font-size="11" fill="#0F172A">jason</text>
+  <text x="113" y="362" font-size="11" fill="#0F172A">user01</text>
   <rect x="101" y="384" width="208" height="38" rx="9" fill="#F1F5F9"/>
   <text x="113" y="408" font-size="11" fill="#334155">••••••••</text>
   <rect x="101" y="440" width="208" height="42" rx="10" fill="url(#g1)"/>
@@ -44,25 +44,25 @@
   <text x="522" y="179" font-size="10" fill="#94A3B8">搜索名称 / 网站 / 用户名</text>
 
   <rect x="490" y="204" width="220" height="72" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
-  <text x="504" y="228" font-size="12.5" font-weight="700" fill="#0F172A">群晖 NAS</text>
-  <rect x="572" y="216" width="40" height="17" rx="8.5" fill="#CCFBF1"/>
-  <text x="592" y="228" font-size="9" fill="#0F766E" text-anchor="middle">公共</text>
-  <text x="504" y="248" font-size="10.5" fill="#475569">admin</text>
-  <text x="552" y="248" font-size="10.5" fill="#94A3B8">••••••••</text>
+  <text x="504" y="228" font-size="12.5" font-weight="700" fill="#0F172A">示例：NAS 管理页</text>
+  <rect x="540" y="246" width="40" height="17" rx="8.5" fill="#CCFBF1"/>
+  <text x="560" y="258" font-size="9" fill="#0F766E" text-anchor="middle">公共</text>
+  <text x="504" y="248" font-size="10.5" fill="#475569">user01</text>
+  <text x="552" y="248" font-size="10.5" fill="#94A3B8">••••••</text>
   <text x="700" y="248" font-size="9.5" fill="#0F766E" text-anchor="end">显示</text>
   <text x="504" y="266" font-size="9" fill="#94A3B8">运维</text>
 
   <rect x="490" y="284" width="220" height="72" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
-  <text x="504" y="308" font-size="12.5" font-weight="700" fill="#0F172A">CRM 后台</text>
-  <text x="504" y="328" font-size="10.5" fill="#475569">jason</text>
-  <text x="548" y="328" font-size="10.5" fill="#94A3B8">••••••••</text>
+  <text x="504" y="308" font-size="12.5" font-weight="700" fill="#0F172A">示例：业务后台</text>
+  <text x="504" y="328" font-size="10.5" fill="#475569">user01</text>
+  <text x="548" y="328" font-size="10.5" fill="#94A3B8">••••••</text>
   <text x="700" y="328" font-size="9.5" fill="#0F766E" text-anchor="end">显示</text>
   <text x="504" y="346" font-size="9" fill="#94A3B8">运维</text>
 
   <rect x="490" y="364" width="220" height="72" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
-  <text x="504" y="388" font-size="12.5" font-weight="700" fill="#0F172A">MySQL root</text>
-  <text x="504" y="408" font-size="10.5" fill="#475569">root</text>
-  <text x="542" y="408" font-size="10.5" fill="#94A3B8">••••••••</text>
+  <text x="504" y="388" font-size="12.5" font-weight="700" fill="#0F172A">示例：数据库</text>
+  <text x="504" y="408" font-size="10.5" fill="#475569">dbadmin</text>
+  <text x="544" y="408" font-size="10.5" fill="#94A3B8">••••••</text>
   <text x="700" y="408" font-size="9.5" fill="#0F766E" text-anchor="end">显示</text>
   <text x="504" y="426" font-size="9" fill="#94A3B8">数据库</text>
 
@@ -85,10 +85,10 @@
   <text x="904" y="228" font-size="13.5" font-weight="700" fill="#0F172A">编辑记录</text>
   <text x="904" y="252" font-size="9.5" fill="#64748B">名称 *</text>
   <rect x="904" y="258" width="182" height="30" rx="8" fill="#F1F5F9"/>
-  <text x="914" y="278" font-size="10.5" fill="#0F172A">群晖 NAS</text>
+  <text x="914" y="278" font-size="10.5" fill="#0F172A">示例记录</text>
   <text x="904" y="302" font-size="9.5" fill="#64748B">账号（每行一组，可勾选公共）</text>
   <rect x="904" y="308" width="182" height="30" rx="8" fill="#F1F5F9"/>
-  <text x="914" y="328" font-size="10" fill="#475569">admin /••••••</text>
+  <text x="914" y="328" font-size="10" fill="#475569">user01 /••••••</text>
   <rect x="1050" y="315" width="26" height="15" rx="4" fill="#FFFFFF" stroke="#94A3B8"/>
   <rect x="904" y="344" width="182" height="30" rx="8" fill="#F1F5F9"/>
   <text x="914" y="364" font-size="10" fill="#0F766E">+ 添加账号</text>
