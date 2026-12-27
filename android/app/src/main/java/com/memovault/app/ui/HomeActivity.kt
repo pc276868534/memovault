@@ -212,7 +212,7 @@ class HomeActivity : AppCompatActivity() {
             setPadding(24, 20, 24, 0)
         }
         val etN = android.widget.EditText(this).apply {
-            hint = "名称（如 家里AidLux）"
+            hint = "名称（如 家里 / 公司）"
             setText(on)
         }
         val etU = android.widget.EditText(this).apply {
@@ -258,7 +258,7 @@ class HomeActivity : AppCompatActivity() {
         val v = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }
         MaterialAlertDialogBuilder(this)
             .setTitle("关于 MemoVault")
-            .setMessage("MemoVault 密码本 & 备忘录\n版本 v$v\n\n©️ Jason Liang\n联系电话：18816703105")
+            .setMessage("MemoVault 密码本 & 备忘录\n版本 v$v\n\n自建私有部署")
             .setPositiveButton("确定", null)
             .show()
     }
